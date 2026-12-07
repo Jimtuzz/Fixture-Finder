@@ -53,7 +53,8 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const matched = posts.filter((p) => p.status === "matched" || (offersByPost.get(p.id) ?? []).some((o) => o.status === "accepted"));
   const liveIds = new Set(live.map((p) => p.id));
   const matchedOnly = matched.filter((p) => !liveIds.has(p.id));
-  const posted = sp.posted ? posts.find((p) => p.id === sp.posted) : undefined;
+  const postedIds = (sp.posted ?? "").split(",");
+  const posted = posts.filter((p) => postedIds.includes(p.id)).sort((a, b) => ageRank(a.age_group) - ageRank(b.age_group));
   const pendingCount = (incoming ?? []).filter((o) => o.status === "pending" && liveIds.has(o.post_id)).length;
   const sentPending = (sent ?? []).filter((o) => o.status === "pending").length;
 
@@ -72,7 +73,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
       {tab === "requests" ? (
         <div className="flex flex-col gap-5">
-          {posted && <PostedBanner text={shareText(club.name, posted, base)} post={posted} />}
+          {posted.length > 0 && <PostedBanner text={shareText(club.name, posted[0], base, posted.map((p) => p.age_group))} posts={posted} />}
           {live.length === 0 && matchedOnly.length === 0 && (
             <EmptyState>
               No requests yet.{" "}
@@ -130,7 +131,10 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   );
 }
 
-function PostedBanner({ text, post }: { text: string; post: Post }) {
+function PostedBanner({ text, posts }: { text: string; posts: Post[] }) {
+  const post = posts[0];
+  const ages = posts.map((p) => p.age_group);
+  const agesLabel = ages.length > 1 ? `${ages.slice(0, -1).join(", ")} and ${ages[ages.length - 1]}` : ages[0];
   return (
     <Card className="flex flex-col gap-4 border-pitch/30 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
@@ -139,7 +143,7 @@ function PostedBanner({ text, post }: { text: string; post: Post }) {
         </span>
         <div>
           <p className="font-display text-lg font-semibold">
-            Your {post.age_group} {post.kind === "weekly" ? "weekly availability" : "request"} is live
+            Your {agesLabel} {post.kind === "weekly" ? `weekly availability ${posts.length > 1 ? "posts are" : "is"}` : posts.length > 1 ? "requests are" : "request is"} live
           </p>
           <p className="text-sm text-muted">Clubs in range can see it on the board now. Share it with your coaches’ WhatsApp groups too.</p>
         </div>

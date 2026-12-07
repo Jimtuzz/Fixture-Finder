@@ -11,14 +11,21 @@ export async function siteUrl() {
   return `${proto}://${host}`;
 }
 
-export function shareText(clubName: string, post: Pick<Post, "id" | "kind" | "age_group" | "dates" | "format" | "home_away" | "older_welcome" | "kickoff">, base: string) {
+export function shareText(
+  clubName: string,
+  post: Pick<Post, "id" | "kind" | "age_group" | "dates" | "format" | "home_away" | "older_welcome" | "kickoff">,
+  base: string,
+  ages: string[] = [post.age_group],
+) {
   const when =
     post.kind === "weekly"
       ? `want games on these dates: ${post.dates.map(fmtShort).join(", ")}`
       : `need a game ${fmtDate(post.dates[0])}${post.kickoff ? `, ${post.kickoff}` : ""}`;
   const bits = [post.format || "format to agree", HOME_AWAY_LABEL[post.home_away].toLowerCase()];
   if (post.older_welcome) bits.push("older age group welcome");
-  return `${clubName} ${post.age_group} ${when}\n${bits.join(" · ")}\nOffer here: ${base}/posts/${post.id}/offer`;
+  const agesText = ages.length > 1 ? `${ages.slice(0, -1).join(", ")} and ${ages[ages.length - 1]}` : ages[0];
+  const link = ages.length > 1 ? `${base}/board?age=${ages.join(",")}` : `${base}/posts/${post.id}/offer`;
+  return `${clubName} ${agesText} ${when}\n${bits.join(" · ")}\nOffer here: ${link}`;
 }
 
 export function whatsappHref(text: string) {

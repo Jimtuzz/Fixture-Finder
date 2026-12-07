@@ -6,8 +6,8 @@ Built with Next.js, Supabase (sign-in, Postgres database, row level security) an
 
 ## What's in v1
 
-- **Board**: open requests and weekly availability from other clubs, filtered by age group, category (Cat 1 to 3, Club Academy Scotland) and type. Only posts inside the poster's travel limit show by default.
-- **Post**: one-off request or weekly availability where you pick individual weeks. u9 to u12 have no default format; u13 and up start at 11v11. "Older age group welcome", same-category-only, and a travel limit (midweek capped at 2 hrs unless it's a school holiday, then up to 4 hrs). Share to WhatsApp after posting.
+- **Board**: open requests and weekly availability from other clubs, filtered from a sidebar by one or more age groups and categories (Cat 1 to 3, Club Academy Scotland). Only posts inside the poster's travel limit show by default.
+- **Post**: one-off request or weekly availability, for one or several age groups at once (each becomes its own post), where you pick individual weeks. u9 to u12 have no default format; u13 and up start at 11v11. "Older age group welcome", same-category-only, and a travel limit (midweek capped at 2 hrs unless it's a school holiday, then up to 4 hrs). Share to WhatsApp after posting.
 - **Offer**: pick the date (for weekly posts), which team, host or travel, venue, kick-off, format and a message.
 - **My requests**: offers on your posts, best match first. Accept one and the rest for that date are declined automatically. Contacts are swapped once accepted. A second tab shows offers you've sent.
 - **Calendar**: the same posts as the board, by day, plus your own requests and agreed fixtures. Festivals and tournaments are shown as "in development".

@@ -7,7 +7,7 @@ import { requireClub } from "@/lib/data";
 
 export type NewPost = {
   kind: "request" | "weekly";
-  age_group: string;
+  age_groups: string[];
   dates: string[];
   kickoff: string;
   format: string;
@@ -22,7 +22,8 @@ export type NewPost = {
 export async function createPost(input: NewPost): Promise<{ error: string } | void> {
   const { supabase, club, userId } = await requireClub();
 
-  if (!AGE_GROUPS.includes(input.age_group as (typeof AGE_GROUPS)[number])) return { error: "Pick an age group." };
+  const ages = AGE_GROUPS.filter((a) => input.age_groups.includes(a));
+  if (ages.length === 0) return { error: "Pick at least one age group." };
   const dates = [...new Set(input.dates)].filter(Boolean).sort();
   if (dates.length === 0) return { error: input.kind === "weekly" ? "Pick at least one week." : "Pick a date." };
   if (dates[0] < todayISO()) return { error: "Dates must be today or later." };
@@ -32,13 +33,11 @@ export async function createPost(input: NewPost): Promise<{ error: string } | vo
     return { error: "Midweek games have a 2 hour travel limit. Tick “school holiday” to raise it." };
   }
 
-  const { data, error } = await supabase
-    .from("posts")
-    .insert({
+  const rows = ages.map((age_group) => ({
       club_id: club.id,
       created_by: userId,
       kind: input.kind,
-      age_group: input.age_group,
+      age_group,
       dates,
       kickoff: input.kickoff.trim() || null,
       format: input.format,
@@ -48,12 +47,11 @@ export async function createPost(input: NewPost): Promise<{ error: string } | vo
       max_travel_mins: input.max_travel_mins,
       school_holiday: input.school_holiday,
       note: input.note.trim() || null,
-    })
-    .select("id")
-    .single();
+  }));
+  const { data, error } = await supabase.from("posts").insert(rows).select("id");
   if (error) return { error: error.message };
 
   revalidatePath("/board");
   revalidatePath("/calendar");
-  redirect(`/requests?posted=${data.id}`);
+  redirect(`/requests?posted=${data.map((r) => r.id).join(",")}`);
 }

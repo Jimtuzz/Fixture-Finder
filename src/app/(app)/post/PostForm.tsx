@@ -19,7 +19,7 @@ const WEEKDAYS: [number, string][] = [
 export function PostForm({ clubAges, defaultKind }: { clubAges: string[]; defaultKind: "request" | "weekly" }) {
   const tomorrow = addDays(todayISO(), 1);
   const [kind, setKind] = useState<"request" | "weekly">(defaultKind);
-  const [age, setAge] = useState<string>("");
+  const [ages, setAges] = useState<string[]>([]);
   const [date, setDate] = useState(tomorrow);
   const [dow, setDow] = useState(2);
   const weeks = useMemo(() => nextWeekdays(dow, 12), [dow]);
@@ -35,7 +35,8 @@ export function PostForm({ clubAges, defaultKind }: { clubAges: string[]; defaul
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const young = age ? isYoung(age) : false;
+  const age = AGE_GROUPS.find((a) => ages.includes(a)) ?? ""; // youngest picked
+  const young = ages.some(isYoung);
   const formats = young ? [...YOUNG_FORMATS, "Any format"] : OLDER_FORMATS;
   const chosenWeeks = weeks.filter((w) => !off.includes(w));
   const dates = kind === "request" ? [date] : chosenWeeks;
@@ -45,9 +46,10 @@ export function PostForm({ clubAges, defaultKind }: { clubAges: string[]; defaul
   const nextAge = age ? AGE_GROUPS.find((a) => ageRank(a) === ageRank(age) + 1) : undefined;
 
   function pickAge(a: string) {
-    setAge(a);
+    const next = ages.includes(a) ? ages.filter((x) => x !== a) : [...ages, a];
+    setAges(next);
     // u13 and up default to 11v11; u9 to u12 have no default.
-    setFormat(isYoung(a) ? "" : "11v11");
+    setFormat(next.length === 0 || next.some(isYoung) ? "" : "11v11");
   }
 
   function pickDow(d: number) {
@@ -57,12 +59,12 @@ export function PostForm({ clubAges, defaultKind }: { clubAges: string[]; defaul
 
   function submit() {
     setError(null);
-    if (!age) return setError("Pick an age group.");
+    if (ages.length === 0) return setError("Pick at least one age group.");
     if (!format) return setError(young ? "Pick a format. There is no default for u9 to u12." : "Pick a format.");
     startTransition(async () => {
       const res = await createPost({
         kind,
-        age_group: age,
+        age_groups: AGE_GROUPS.filter((a) => ages.includes(a)),
         dates,
         kickoff,
         format,
@@ -100,14 +102,15 @@ export function PostForm({ clubAges, defaultKind }: { clubAges: string[]; defaul
           ))}
         </div>
 
-        <Section n={1} title="Age group">
+        <Section n={1} title="Age groups">
           <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-7">
             {AGE_GROUPS.map((a) => (
-              <button key={a} type="button" onClick={() => pickAge(a)} className={cx(chip(age === a), "px-0", !clubAges.includes(a) && age !== a && "opacity-60")}>
+              <button key={a} type="button" aria-pressed={ages.includes(a)} onClick={() => pickAge(a)} className={cx(chip(ages.includes(a)), "px-0", !clubAges.includes(a) && !ages.includes(a) && "opacity-60")}>
                 {a}
               </button>
             ))}
           </div>
+          <p className="text-xs text-muted">Pick as many as you need. Each age group becomes its own request, so clubs can offer for one or several.</p>
         </Section>
 
         {kind === "request" ? (
@@ -200,7 +203,7 @@ export function PostForm({ clubAges, defaultKind }: { clubAges: string[]; defaul
               checked={older}
               onChange={setOlder}
               title="Older age group welcome"
-              sub={nextAge ? `${nextAge} sides (or older) can offer too, often from a lower category` : "Lets older sides offer too"}
+              sub={nextAge && ages.length === 1 ? `${nextAge} sides (or older) can offer too, often from a lower category` : "Older sides can offer too, often from a lower category"}
             />
           </Field>
 
@@ -250,7 +253,7 @@ export function PostForm({ clubAges, defaultKind }: { clubAges: string[]; defaul
         <div className="flex flex-col gap-4 rounded-2xl bg-ink p-5 text-white">
           <p className="text-[11px] font-semibold tracking-wider text-soft uppercase">Summary</p>
           <p className="font-display text-xl font-semibold">
-            {age || "Age group?"} · {kind === "request" ? fmtDate(date) : `${chosenWeeks.length} ${WEEKDAY_NAMES[dow]}s`}
+            {ages.length ? AGE_GROUPS.filter((a) => ages.includes(a)).join(", ") : "Age groups?"} · {kind === "request" ? fmtDate(date) : `${chosenWeeks.length} ${WEEKDAY_NAMES[dow]}s`}
           </p>
           <ul className="flex flex-col gap-1 text-sm text-soft">
             <li>{format || "Format?"}</li>
@@ -260,7 +263,7 @@ export function PostForm({ clubAges, defaultKind }: { clubAges: string[]; defaul
           </ul>
           <ErrorNote message={error} />
           <button type="button" onClick={submit} disabled={pending} className={cx(btn.glow, "h-12 w-full")}>
-            {pending ? "Posting…" : kind === "request" ? "Post request" : "Post availability"}
+            {pending ? "Posting…" : kind === "request" ? (ages.length > 1 ? `Post ${ages.length} requests` : "Post request") : "Post availability"}
           </button>
           <p className="text-xs text-soft">Offers come to you only. Other clubs can’t see who offered.</p>
         </div>
