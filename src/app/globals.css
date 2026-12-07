@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0f1a14;
+  --color-ink-2: #1b2a22;
+  --color-ink-3: #24352c;
+  --color-pitch: #0b6e4f;
+  --color-pitch-dark: #08523b;
+  --color-glow: #7fd8ae;
+  --color-mint: #eaf5ef;
+  --color-mint-2: #b9e8d1;
+  --color-paper: #f6f7f5;
+  --color-line: #e1e5e1;
+  --color-line-2: #cbd2cc;
+  --color-muted: #5a6860;
+  --color-soft: #b7c4bc;
+  --color-body: #2b3a32;
+  --color-amber-bg: #fdf0dc;
+  --color-amber-fg: #8a4b06;
+  --color-sky-bg: #e6eefb;
+  --color-sky-fg: #1f4a8f;
+  --color-whatsapp: #1e7e46;
+  --color-danger: #b42318;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Faint pitch markings behind the dark header */
+.pitch-lines {
+  background-image:
+    radial-gradient(circle at 85% 120%, transparent 0 88px, rgba(127, 216, 174, 0.09) 89px 90px, transparent 91px),
+    radial-gradient(ellipse at 0% 0%, rgba(11, 110, 79, 0.35), transparent 60%);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pitch);
+  outline-offset: 2px;
+}
